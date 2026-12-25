@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>킥오프 투어: 안양종합운동장 · 호계동</title>
 <meta name="claude:search" content="안양종합운동장과 안양 호계동을 3D로 돌아다니는 브라우저 게임입니다. FC안양 경기를 보거나 난입하고, 호계동에서 운전·알바·쇼핑·습격·좀비 모드 같은 GTA 스타일 동네 생활을 해요. 폰 가로 화면과 PC 키보드 모두 지원하는 3인칭 오픈월드 게임입니다.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#080c16">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -101,7 +108,7 @@ select,input[type=range],input[type=file]{font:inherit;font-size:14px;padding:7p
 #fcGoalBanner .inner{min-width:min(540px,90vw);padding:14px 28px;border-radius:8px;background:linear-gradient(90deg,rgba(10,14,28,.95),rgba(24,38,76,.95));border-left:8px solid var(--neon);border-right:8px solid var(--hi);box-shadow:0 16px 40px rgba(0,0,0,.7);text-align:center}
 #fcGoalBanner .gtitle{font:clamp(34px,6vw,54px)/1 "Black Han Sans",sans-serif;color:var(--neon);letter-spacing:3px;text-shadow:0 4px 0 #000}
 #fcGoalBanner .gsub{font:900 18px "Noto Sans KR",sans-serif;color:#fff;margin-top:4px;transform:skewX(8deg)}
-#fcRadar{position:fixed;left:50%;bottom:54px;transform:translateX(-50%);width:220px;height:142px;border-radius:10px;background:rgba(12,32,20,.72);border:1.5px solid rgba(255,255,255,.28);box-shadow:0 8px 24px rgba(0,0,0,.5);pointer-events:none;z-index:6;display:none}
+#fcRadar{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);width:220px;height:142px;border-radius:10px;background:rgba(12,32,20,.72);border:1.5px solid rgba(255,255,255,.28);box-shadow:0 8px 24px rgba(0,0,0,.5);pointer-events:none;z-index:6;display:none}
 #fcBarWrap{position:fixed;left:14px;bottom:52px;display:flex;flex-direction:column;gap:5px;z-index:6;pointer-events:none;background:rgba(8,12,24,.78);padding:8px 12px;border-radius:10px;border:1px solid var(--line);min-width:168px}
 #fcBarWrap .lbl{display:flex;justify-content:space-between;font:700 11px "Noto Sans KR",sans-serif;color:#cfd6e6}
 #fcBarWrap .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden}
@@ -113,7 +120,7 @@ select,input[type=range],input[type=file]{font:inherit;font-size:14px;padding:7p
 #pbEl{position:absolute;right:14px;bottom:16px;display:none;gap:10px;pointer-events:auto;z-index:6}
 #pbEl button{width:70px;height:70px;border-radius:50%;border:2px solid rgba(255,255,255,.65);color:#fff;font:900 15px "Noto Sans KR",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.5)}
 #pbEl button small{font-size:10px;opacity:.85}
-@media(max-width:600px){#fcBottomL{display:none}#fcRadar{width:154px;height:100px;bottom:92px}#topR{top:56px}#topL{top:56px}}
+@media(max-width:600px){#fcBottomL{display:none}#fcRadar{width:154px;height:100px;bottom:128px}#topR{top:56px}#topL{top:56px}}
 </style>
 </head>
 <body>
@@ -178,6 +185,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const angDiff=(a,b)=>{let d=(b-a)%TAU;if(d>PI)d-=TAU;if(d<-PI)d+=TAU;return d};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hex=c=>'#'+c.toString(16).padStart(6,'0');
+const hexRgb=c=>[(c>>16)&255,(c>>8)&255,c&255];
 const isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>1;
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(_){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
 // 게임 모드: 'story'(스토리 모드 안내 포함) · 'gta'(자유 오픈월드 · 스토리 안내 전부 숨김) · null(아직 안 고름)
@@ -507,7 +515,7 @@ const gShortLeg=(()=>{
 const gHead=(()=>{
   // 턱선->볼->광대->이마->정수리 해부학적 두상
   const pts=[[.055,-.155],[.095,-.11],[.132,-.04],[.146,.03],[.142,.10],[.11,.155],[.0,.172]].map(p=>new THREE.Vector2(p[0],p[1]));
-  const g=new THREE.LatheGeometry(pts,20);g.scale(.92,1.02,1.02);return g;
+  const g=new THREE.LatheGeometry(pts,32);g.scale(.92,1.02,1.02);return g;
 })();
 const gNose=new THREE.SphereGeometry(.024,8,6);gNose.scale(.75,1.25,1.1);
 const gEar=new THREE.SphereGeometry(.026,8,6);gEar.scale(.45,1.15,.75);
@@ -523,30 +531,40 @@ const gCleat=new THREE.SphereGeometry(.068,12,8);gCleat.scale(.92,.62,2.05);
 const gCleatSole=new THREE.CylinderGeometry(.06,.065,.022,12);gCleatSole.scale(.92,1,2.0);
 
 const faceCache={},jerseyCache={};
-// 얼굴별 변형(눈동자 색·눈썹 굵기·눈 크기·점/주근깨) — 같은 피부톤이어도 사람마다 다르게 보이도록
-const FACE_IRIS=['#2a1d15','#3c2a18','#55381f','#2e2a26','#4a3326'];
+// 얼굴별 변형(눈동자 색·눈썹 굵기·눈 크기·점/주근깨·코 크기·두상 비율·피부 톤 미세차) — 같은 피부톤이어도 사람마다 다르게 보이도록
+const FACE_IRIS=['#2a1d15','#3c2a18','#55381f','#2e2a26','#4a3326','#5a4a2a','#3a2e2e','#44352a'];
 const FACE_VARI=[
-  {iris:0,browW:16,browArc:.16,eyeW:7,eyeH:4.2,eyeDx:16,mark:0,cheek:.05},
-  {iris:1,browW:14,browArc:.22,eyeW:6.4,eyeH:4.6,eyeDx:15,mark:1,cheek:.08},
-  {iris:2,browW:18,browArc:.10,eyeW:7.4,eyeH:3.9,eyeDx:17,mark:0,cheek:.03},
-  {iris:3,browW:15,browArc:.26,eyeW:6.8,eyeH:4.4,eyeDx:15.5,mark:2,cheek:.1}
+  {iris:0,browW:16,browArc:.16,eyeW:7,eyeH:4.2,eyeDx:16,mark:0,cheek:.05,nose:1,hs:[.95,1.015,1.03],tint:-6,jaw:0},
+  {iris:1,browW:14,browArc:.22,eyeW:6.4,eyeH:4.6,eyeDx:15,mark:1,cheek:.08,nose:1.12,hs:[1.04,.985,.975],tint:8,jaw:1},
+  {iris:2,browW:18,browArc:.10,eyeW:7.4,eyeH:3.9,eyeDx:17,mark:0,cheek:.03,nose:.9,hs:[.99,1.04,.99],tint:0,jaw:0},
+  {iris:3,browW:15,browArc:.26,eyeW:6.8,eyeH:4.4,eyeDx:15.5,mark:2,cheek:.1,nose:1.05,hs:[1.03,.97,1.02],tint:-12,jaw:1},
+  {iris:4,browW:19,browArc:.08,eyeW:6.2,eyeH:4.8,eyeDx:14.5,mark:0,cheek:.07,nose:1.18,hs:[.97,1.0,1.06],tint:10,jaw:1},
+  {iris:5,browW:13,browArc:.3,eyeW:7.6,eyeH:4.0,eyeDx:16.5,mark:1,cheek:.04,nose:.86,hs:[1.015,1.02,.96],tint:-3,jaw:0},
+  {iris:6,browW:17,browArc:.18,eyeW:6.6,eyeH:4.3,eyeDx:15.8,mark:2,cheek:.09,nose:1,hs:[.96,.99,1.04],tint:5,jaw:1},
+  {iris:7,browW:15,browArc:.24,eyeW:7.2,eyeH:4.5,eyeDx:16.2,mark:0,cheek:.06,nose:1.1,hs:[1.02,1.03,.98],tint:-9,jaw:0}
 ];
+function faceVari(variant){const n=FACE_VARI.length;return FACE_VARI[((variant|0)%n+n)%n]}
 function faceMat(skinHex,beard,variant){
   const vi=((variant|0)%FACE_VARI.length+FACE_VARI.length)%FACE_VARI.length,V=FACE_VARI[vi];
   const k=skinHex+'_'+beard+'_'+vi;if(faceCache[k])return faceCache[k];
-  const[c,g]=cnv(320,320),base=hex(skinHex);g.fillStyle=base;g.fillRect(0,0,320,320);
+  const W=320;
+  const[c,g]=cnv(W,W),baseRgb=hexRgb(skinHex),bt=V.tint;
+  const base=`rgb(${clamp(baseRgb[0]+bt,0,255)},${clamp(baseRgb[1]+bt*.8,0,255)},${clamp(baseRgb[2]+bt*.7,0,255)})`;
+  g.fillStyle=base;g.fillRect(0,0,W,W);
   // LatheGeometry front (-Z) maps to u ~ 0.75 (x=240)
-  const cx=240,sc=320/256;
-  // 미세한 피부 질감(노이즈)로 플라스틱 느낌 줄이기
-  for(let i=0;i<260;i++){const nx=cx+(Math.random()-.5)*150,ny=130+(Math.random()-.5)*190;g.fillStyle=Math.random()<.5?'rgba(0,0,0,.025)':'rgba(255,255,255,.02)';g.beginPath();g.arc(nx,ny,rnd(.6,1.6),0,TAU);g.fill()}
+  const cx=240,sc=W/256;
+  // 미세한 피부 질감(노이즈 + 모공감)로 플라스틱 느낌 줄이기
+  for(let i=0;i<420;i++){const nx=cx+(Math.random()-.5)*160,ny=125+(Math.random()-.5)*200;g.fillStyle=Math.random()<.5?'rgba(0,0,0,.03)':'rgba(255,255,255,.025)';g.beginPath();g.arc(nx,ny,rnd(.5,1.4),0,TAU);g.fill()}
   // 이마·볼·턱 입체 음영 (얼굴 윤곽에 볼륨감)
-  const gr=g.createRadialGradient(cx,128*sc,12*sc,cx,132*sc,58*sc);gr.addColorStop(0,'rgba(255,255,255,.1)');gr.addColorStop(1,'rgba(0,0,0,.17)');
+  const gr=g.createRadialGradient(cx,128*sc,12*sc,cx,132*sc,58*sc);gr.addColorStop(0,'rgba(255,255,255,.1)');gr.addColorStop(1,'rgba(0,0,0,.18)');
   g.fillStyle=gr;g.fillRect(cx-60*sc,60*sc,120*sc,140*sc);
-  // 이마 하이라이트 + 턱 하이라이트 (더 둥글고 입체적으로)
-  g.fillStyle='rgba(255,255,255,.06)';g.beginPath();g.ellipse(cx,76*sc,34*sc,16*sc,0,0,TAU);g.fill();
-  g.fillStyle='rgba(255,255,255,.05)';g.beginPath();g.ellipse(cx,188*sc,16*sc,8*sc,0,0,TAU);g.fill();
+  // 이마 하이라이트 + 턱 하이라이트
+  g.fillStyle='rgba(255,255,255,.07)';g.beginPath();g.ellipse(cx,76*sc,34*sc,16*sc,0,0,TAU);g.fill();
+  g.fillStyle='rgba(255,255,255,.06)';g.beginPath();g.ellipse(cx,188*sc+V.jaw*4*sc,16*sc,8*sc,0,0,TAU);g.fill();
+  // 턱선 (V.jaw=1이면 좀 더 각지고 뚜렷하게)
+  g.strokeStyle='rgba(0,0,0,'+(V.jaw?.1:.055)+')';g.lineWidth=2.2*sc;g.beginPath();g.moveTo(cx-30*sc,178*sc);g.quadraticCurveTo(cx,(196+V.jaw*4)*sc,cx+30*sc,178*sc);g.stroke();
   // 눈두덩이 그늘(눈 바로 위, 입체감)
-  for(const dx of[-V.eyeDx,V.eyeDx]){g.fillStyle='rgba(0,0,0,.07)';g.beginPath();g.ellipse(cx+dx*sc,(118-6)*sc,9*sc,4.6*sc,0,0,TAU);g.fill()}
+  for(const dx of[-V.eyeDx,V.eyeDx]){g.fillStyle='rgba(0,0,0,.08)';g.beginPath();g.ellipse(cx+dx*sc,(118-6)*sc,9*sc,4.6*sc,0,0,TAU);g.fill()}
   // 눈썹 (사람마다 굵기·각도 다르게, 뾰족한 결 표현)
   g.fillStyle='#191311';
   for(const s of[-1,1]){
@@ -566,12 +584,13 @@ function faceMat(skinHex,beard,variant){
     g.strokeStyle='#1c1412';g.lineWidth=1.7*sc;g.beginPath();g.arc(ex,ey+.5*sc,V.eyeW*.93*sc,PI*1.12,PI*1.88);g.stroke();
     g.strokeStyle='rgba(60,30,24,.35)';g.lineWidth=1*sc;g.beginPath();g.arc(ex,ey+3.6*sc,V.eyeW*.55*sc,0,PI);g.stroke();
   }
-  // 코 (콧대 하이라이트 + 콧망울 음영 + 콧구멍)
-  g.fillStyle='rgba(255,255,255,.07)';g.fillRect(cx-1.6*sc,122*sc,3.2*sc,16*sc);
-  g.fillStyle='rgba(0,0,0,.13)';g.beginPath();g.ellipse(cx,138*sc,4.6*sc,8*sc,0,0,TAU);g.fill();
+  // 코 (콧대 하이라이트 + 콧망울 음영 + 콧구멍) — V.nose로 코 크기도 사람마다 다르게
+  const nw=V.nose;
+  g.fillStyle='rgba(255,255,255,.08)';g.fillRect(cx-1.6*sc*nw,122*sc,3.2*sc*nw,16*sc);
+  g.fillStyle='rgba(0,0,0,.14)';g.beginPath();g.ellipse(cx,138*sc,4.6*sc*nw,8*sc,0,0,TAU);g.fill();
   g.fillStyle='rgba(0,0,0,.4)';
-  g.beginPath();g.ellipse(cx-3*sc,142*sc,1.1*sc,.7*sc,0,0,TAU);g.fill();
-  g.beginPath();g.ellipse(cx+3*sc,142*sc,1.1*sc,.7*sc,0,0,TAU);g.fill();
+  g.beginPath();g.ellipse(cx-3*sc*nw,142*sc,1.1*sc,.7*sc,0,0,TAU);g.fill();
+  g.beginPath();g.ellipse(cx+3*sc*nw,142*sc,1.1*sc,.7*sc,0,0,TAU);g.fill();
   // 광대·볼 음영 (얼굴형에 입체감), 자연스러운 혈색
   g.fillStyle=`rgba(200,90,80,${V.cheek})`;
   g.beginPath();g.ellipse(cx-28*sc,148*sc,13*sc,8*sc,0,0,TAU);g.fill();
@@ -590,8 +609,40 @@ function faceMat(skinHex,beard,variant){
   g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.ellipse(cx,157.6*sc,6.5*sc,1.3*sc,0,0,TAU);g.fill();
   g.strokeStyle='rgba(70,30,24,.55)';g.lineWidth=1.6*sc;g.beginPath();g.moveTo(cx-9*sc,156*sc);g.quadraticCurveTo(cx,158.5*sc,cx+9*sc,156*sc);g.stroke();
   g.strokeStyle='rgba(70,30,24,.3)';g.lineWidth=1.1*sc;g.beginPath();g.moveTo(cx-10*sc,154.2*sc);g.quadraticCurveTo(cx,153*sc,cx+10*sc,154.2*sc);g.stroke();
+
+  // ---- 노멀맵: 높이맵(명암)을 그려서 실제 굴곡(코·광대·눈두덩·이마)이 빛을 받는 것처럼 보이게 ----
+  const[hc,hg]=cnv(W,W);hg.fillStyle='#808080';hg.fillRect(0,0,W,W);
+  const bump=(x,y,rx,ry,amt)=>{const rg=hg.createRadialGradient(x,y,0,x,y,Math.max(rx,ry));const base2=128+amt;rg.addColorStop(0,`rgb(${base2},${base2},${base2})`);rg.addColorStop(1,'rgb(128,128,128)');hg.fillStyle=rg;hg.save();hg.translate(x,y);hg.scale(rx/Math.max(rx,ry),ry/Math.max(rx,ry));hg.beginPath();hg.arc(0,0,Math.max(rx,ry),0,TAU);hg.fill();hg.restore()};
+  bump(cx,80*sc,46*sc,26*sc,26); // 이마 돔
+  bump(cx,140*sc,6*sc*nw,19*sc,46); // 콧대·코끝
+  bump(cx-(V.eyeDx+6)*sc,108*sc,11*sc,6*sc,34); // 눈썹뼈(좌)
+  bump(cx+(V.eyeDx+6)*sc,108*sc,11*sc,6*sc,34); // 눈썹뼈(우)
+  bump(cx-(V.eyeDx)*sc,120*sc,9*sc,6*sc,-30); // 눈두덩 (패임)
+  bump(cx+(V.eyeDx)*sc,120*sc,9*sc,6*sc,-30);
+  bump(cx-28*sc,150*sc,15*sc,10*sc,30); // 광대(좌)
+  bump(cx+28*sc,150*sc,15*sc,10*sc,30); // 광대(우)
+  bump(cx,190*sc+V.jaw*3*sc,17*sc,11*sc,22+V.jaw*8); // 턱
+  bump(cx,157*sc,11*sc,4*sc,18); // 윗입술 볼륨
+  const hd=hg.getImageData(0,0,W,W).data;
+  const nimg=hg.createImageData(W,W);
+  const strength=2.1;
+  for(let y=0;y<W;y++)for(let x=0;x<W;x++){
+    const xm=x>0?x-1:0,xp=x<W-1?x+1:W-1,ym=y>0?y-1:0,yp=y<W-1?y+1:W-1;
+    const hl=hd[(y*W+xm)*4],hr=hd[(y*W+xp)*4],hu=hd[(ym*W+x)*4],hdn=hd[(yp*W+x)*4];
+    const dx=(hr-hl)/255*strength,dy=(hdn-hu)/255*strength;
+    let nx=-dx,ny=-dy,nz=1;const len=Math.sqrt(nx*nx+ny*ny+nz*nz);nx/=len;ny/=len;nz/=len;
+    const idx=(y*W+x)*4;
+    nimg.data[idx]=(nx*.5+.5)*255;nimg.data[idx+1]=(ny*.5+.5)*255;nimg.data[idx+2]=(nz*.5+.5)*255;nimg.data[idx+3]=255;
+  }
+  const[nc,ng]=cnv(W,W);ng.putImageData(nimg,0,0);
+  const normalMap=new THREE.CanvasTexture(nc);
+
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
-  return faceCache[k]=new THREE.MeshStandardMaterial({map:t,roughness:.55,metalness:.03});
+  // 얼굴이 화면에서 작게 보일 때 밉맵 때문에 눈·코·입이 뭉개져서 사라지는 문제 방지
+  // (얼굴은 캐릭터 몸 중에서 가장 멀리서도 디테일이 보여야 하는 부위라 밉맵을 끄고 항상 원본 해상도로 샘플링)
+  t.generateMipmaps=false;t.minFilter=THREE.LinearFilter;t.magFilter=THREE.LinearFilter;t.anisotropy=1;
+  normalMap.generateMipmaps=false;normalMap.minFilter=THREE.LinearFilter;normalMap.magFilter=THREE.LinearFilter;
+  return faceCache[k]=new THREE.MeshStandardMaterial({map:t,normalMap,normalScale:new THREE.Vector2(1,1),roughness:.64,metalness:.02});
 }
 
 // 360도 랩어라운드 프로시저럴 유니폼 텍스처 (앞면 구단 엠블럼+스폰서, 뒷면 선수 영문명+등번호!)
@@ -647,7 +698,7 @@ function buildHair(style,col){
 
 function person(o){
   const g=new THREE.Group(),bodyG=new THREE.Group();g.add(bodyG);
-  const skin=o.skin??SK[1],hCol=o.hCol??HC.bk,hSty=o.hSty||'short',beard=o.beard||0,fv=o.faceVariant??(Math.random()*4|0);
+  const skin=o.skin??SK[1],hCol=o.hCol??HC.bk,hSty=o.hSty||'short',beard=o.beard||0,fv=o.faceVariant??(Math.random()*8|0);
   const tMat=o.jMat||mat(o.shirt);
   const torso=new THREE.Mesh(gTorso,tMat);torso.position.y=1.18;torso.castShadow=true;torso.receiveShadow=true;
   const collar=new THREE.Mesh(new THREE.TorusGeometry(.102,.02,8,16),mat(o.sleeve??o.shirt));collar.rotation.x=PI/2;collar.position.y=1.50;
@@ -655,8 +706,9 @@ function person(o){
   const neck=new THREE.Mesh(CYL,mat(skin));neck.scale.set(.056,.13,.056);neck.position.y=1.55;
   const shL=new THREE.Mesh(SPH,mat(o.sleeve??o.shirt));shL.scale.set(.092,.092,.088);shL.position.set(-.28,1.43,0);
   const shR=shL.clone();shR.position.x=.28;
-  const head=new THREE.Mesh(gHead,faceMat(skin,beard,fv));head.position.y=1.71;head.castShadow=true;
-  const nose=new THREE.Mesh(gNose,mat(skin));nose.position.set(0,1.695,-.145);
+  const FV=faceVari(fv);
+  const head=new THREE.Mesh(gHead,faceMat(skin,beard,fv));head.position.y=1.71;head.castShadow=true;head.scale.set(FV.hs[0],FV.hs[1],FV.hs[2]);
+  const nose=new THREE.Mesh(gNose,mat(skin));nose.position.set(0,1.695,-.145*FV.hs[2]);nose.scale.setScalar(FV.nose);
   const earL=new THREE.Mesh(gEar,mat(skin));earL.position.set(-.135,1.70,0);
   const earR=earL.clone();earR.position.x=.135;
   const hairG=buildHair(hSty,hCol);
@@ -1832,7 +1884,7 @@ function buildInteriors(){
 
 /* ---------- 들어가기 · 나가기 ---------- */
 function enterTown(){if(town)return;buildTown();TN.prev={W,mode:me.mode,p:me.p.clone(),fog:[scene.fog.near,scene.fog.far]};
- if(W)scene.remove(W);scene.add(TN.G);town=true;me.mode='town';me.kit=null;showMe();TN.G.add(me.P.g);me.p.copy(TN.taxi).add(v3.set(1.6,0,4));me.y=0;me.heat=0;camYaw=0;camPitch=.12;const rc=$('fcRadar');rc.style.left='14px';rc.style.right='auto';rc.style.bottom=isTouch?'auto':'64px';rc.style.top=isTouch?'134px':'auto';rc.style.transform='none';
+ if(W)scene.remove(W);scene.add(TN.G);town=true;me.mode='town';me.kit=null;showMe();TN.G.add(me.P.g);me.p.copy(TN.taxi).add(v3.set(1.6,0,4));me.y=0;me.heat=0;camYaw=0;camPitch=.12;const rc=$('fcRadar');rc.style.left='14px';rc.style.right='auto';rc.style.bottom=isTouch?'auto':'64px';rc.style.top=isTouch?'20px':'auto';rc.style.transform='none';
  scene.fog.near=140;scene.fog.far=760;TN.locName='';setTodTown();cap('🚕 호계동 도착! 마음대로 돌아다녀요 · 범죄를 저지르면 경찰이 쫓아와요');toast('E 문 들어가기 · F 차 타기 · X 펀치 · Z 소매치기 · M 지도·순간이동');
  $('stName').textContent='안양 호계동';$('phase').textContent='GTA 모드';$('board').style.display='none';if($('misBox'))$('misBox').style.display='none'}
 function exitTown(){if(!town)return;if(TN.car)leaveCar();scene.remove(TN.G);if(TN.prev.W){scene.add(TN.prev.W);W=TN.prev.W}town=false;for(const c of TN.cops)TN.G.remove(c.P.g);TN.cops=[];for(const c of TN.pcars)TN.G.remove(c.g);TN.pcars=[];
@@ -1930,7 +1982,7 @@ function openCvs(){modalOpen=true;$('modal').classList.remove('hide');if(documen
 /* ---------- 백화점: 캐릭터 꾸미기 ---------- */
 const LOOK_DEF={skin:1,hSty:'parted',hCol:'bk',beard:0,top:'tee',topC:0x222630,pant:'jeans',pantC:0x2b3b5a,shoe:0xffffff,acc:[],ht:1,bw:1,fv:0};
 let look=Object.assign({},LOOK_DEF,store.get('kt_look',{}));
-if(look.fv===undefined||look.fv===null){look.fv=Math.random()*4|0;store.set('kt_look',look)}
+if(look.fv===undefined||look.fv===null){look.fv=Math.random()*8|0;store.set('kt_look',look)}
 const HCX={...HC,ash:0xa8a49a,blue:0x2a5ad8,red2:0xd8302a,blond2:0xf0d890};
 const TOPS={tee:['반팔 티',0],hood:['후드티',39000],jacket:['자켓',89000],suit:['정장',190000],jersey:['FC안양 유니폼',79000]};
 const PANTS={jeans:['청바지',0],jogger:['조거팬츠',35000],shorts:['반바지',25000],slacks:['슬랙스',59000]};
@@ -1963,7 +2015,7 @@ function drawFit(){const L=fit.draft,sw=(arr,key,cls='')=>arr.map(c=>`<button da
  <h4>헤어스타일</h4>${Object.entries(hs).map(([k,v])=>`<button data-k="hSty" data-v="${k}" style="margin:3px;padding:7px 10px;border-radius:10px;border:${L.hSty===k?'2px solid #ffd23f':'1px solid rgba(255,255,255,.25)'};background:#1b2033;color:#fff;font:700 12.5px 'Noto Sans KR'">${v}</button>`).join('')}
  <h4>머리색</h4>${Object.entries(HCX).map(([k,c])=>`<button data-k="hCol" data-v="${k}" style="width:30px;height:30px;border-radius:50%;margin:2px;border:${L.hCol===k?'3px solid #ffd23f':'2px solid rgba(255,255,255,.3)'};background:#${c.toString(16).padStart(6,'0')}"></button>`).join('')}
  <h4>수염</h4>${['없음','짧게','덥수룩'].map((v,i)=>`<button data-k="beard" data-v="${i}" style="margin:3px;padding:7px 10px;border-radius:10px;border:${L.beard==i?'2px solid #ffd23f':'1px solid rgba(255,255,255,.25)'};background:#1b2033;color:#fff;font:700 12.5px 'Noto Sans KR'">${v}</button>`).join('')}
- <h4>얼굴형</h4>${['1번','2번','3번','4번'].map((v,i)=>`<button data-k="fv" data-v="${i}" style="margin:3px;padding:7px 10px;border-radius:10px;border:${(L.fv||0)==i?'2px solid #ffd23f':'1px solid rgba(255,255,255,.25)'};background:#1b2033;color:#fff;font:700 12.5px 'Noto Sans KR'">${v}</button>`).join('')}
+ <h4>얼굴형</h4>${['1번','2번','3번','4번','5번','6번','7번','8번'].map((v,i)=>`<button data-k="fv" data-v="${i}" style="margin:3px;padding:7px 10px;border-radius:10px;border:${(L.fv||0)==i?'2px solid #ffd23f':'1px solid rgba(255,255,255,.25)'};background:#1b2033;color:#fff;font:700 12.5px 'Noto Sans KR'">${v}</button>`).join('')}
  <h4>상의</h4>${opt(TOPS,'top')}${L.top==='jersey'?`<div>${Object.values(TEAMS).map(t=>`<button data-k="team" data-v="${t.id}" style="margin:3px;padding:6px 9px;border-radius:9px;border:${(L.team||'anyang')===t.id?'2px solid #ffd23f':'1px solid rgba(255,255,255,.25)'};background:#${t.kit.shirt.toString(16).padStart(6,'0')};color:#fff;font:800 12px 'Noto Sans KR';text-shadow:0 1px 2px #000">${esc(t.ko)}</button>`).join('')}</div>`:sw(PAL,'topC')}
  <h4>하의</h4>${opt(PANTS,'pant')}${sw(PAL,'pantC')}<h4>신발</h4>${sw(PAL,'shoe')}
  <h4>액세서리</h4>${Object.entries(ACCS).filter(([k])=>k!=='scarf'||UNL.scarf).map(([k,v])=>`<button data-acc="${k}" style="margin:3px;padding:7px 10px;border-radius:10px;border:${L.acc.includes(k)?'2px solid #ffd23f':'1px solid rgba(255,255,255,.25)'};background:#1b2033;color:#fff;font:700 12.5px 'Noto Sans KR'">${v[0]} <small style="opacity:.6">₩${v[1]/1000}k</small></button>`).join('')}
@@ -3290,7 +3342,7 @@ const phW=()=>isTouch?Math.min(300,Math.round(innerWidth*.42)):310,phH=()=>isTou
 phEl.style.cssText='display:none;position:fixed;right:16px;bottom:12px;z-index:35;border-radius:34px;padding:10px;background:#111;box-shadow:0 20px 50px rgba(0,0,0,.6);font-family:"Noto Sans KR",sans-serif;color:#fff';
 phEl.innerHTML='<div id="phS" style="width:100%;height:100%;border-radius:26px;overflow:hidden;background:linear-gradient(160deg,#1d2b5a,#5a2a8a);display:flex;flex-direction:column"></div>';document.body.appendChild(phEl);
 phEl.addEventListener('keydown',e=>e.stopPropagation());phEl.addEventListener('pointerdown',e=>e.stopPropagation());
-const phBtn=document.createElement('button');phBtn.style.cssText='position:fixed;left:12px;top:calc(100px + env(safe-area-inset-top));z-index:9;padding:7px 12px;border-radius:999px;border:1.5px solid #ffd23f;background:rgba(20,16,4,.82);color:#fff;font:800 12.5px "Noto Sans KR",sans-serif;cursor:pointer;display:none';phBtn.innerHTML='📱 폰';phBtn.onclick=e=>{e.stopPropagation();togglePhone()};document.body.appendChild(phBtn);
+const phBtn=document.createElement('button');phBtn.style.cssText=`position:fixed;left:12px;top:calc(${isTouch?24:100}px + env(safe-area-inset-top));z-index:9;padding:7px 12px;border-radius:999px;border:1.5px solid #ffd23f;background:rgba(20,16,4,.82);color:#fff;font:800 12.5px "Noto Sans KR",sans-serif;cursor:pointer;display:none`;phBtn.innerHTML='📱 폰';phBtn.onclick=e=>{e.stopPropagation();togglePhone()};document.body.appendChild(phBtn);
 function phBtnBadge(){phBtn.innerHTML=PH_unread?`📱 폰 <b style="background:#ff3a3a;border-radius:9px;padding:0 6px;margin-left:2px">${PH_unread}</b>`:'📱 폰'}
 addEventListener('keydown',e=>{if(e.code==='KeyI'&&started&&!modalOpen&&document.activeElement.tagName!=='INPUT')togglePhone()});
 function togglePhone(f){PH.open=f===undefined?!PH.open:f;if(PH.open){PH.app='home';tone(1200,.04,.04,'sine')}else if(PH.selfie)selfieOff();phEl.style.display=PH.open?'block':'none';phoneRender()}
@@ -3353,7 +3405,7 @@ setTimeout(()=>{if(!TN.msgs.length){pushMsg('📱 호계폰','폰을 샀어요! 
 Object.assign(CRIME,{milTrespass:['군사시설 침입',5000000,3],armory:['군 무기고 절도',20000000,4],tank:['군용 탱크 탈취',50000000,5],gunfire:['총기 발사',3000000,2]});
 me.hp=100;me.armor=0;TN.lastHurt=-99;TN.ins=store.get('kt_ins',0);
 /* --- HUD: HP · 방탄 · 눈치 게이지 · 속보 자막 --- */
-const hpEl=document.createElement('div');hpEl.style.cssText='display:none;position:fixed;left:12px;top:calc(140px + env(safe-area-inset-top));z-index:9;width:150px;font:800 11px "Noto Sans KR",sans-serif;color:#fff;text-shadow:0 1px 2px #000';
+const hpEl=document.createElement('div');hpEl.style.cssText=`display:none;position:fixed;left:12px;top:calc(${isTouch?64:140}px + env(safe-area-inset-top));z-index:9;width:150px;font:800 11px "Noto Sans KR",sans-serif;color:#fff;text-shadow:0 1px 2px #000`;
 hpEl.innerHTML='<div style="display:flex;align-items:center;gap:5px">❤️<div style="flex:1;height:9px;background:rgba(0,0,0,.55);border-radius:5px;overflow:hidden"><div id="hpB" style="height:100%;width:100%;background:linear-gradient(90deg,#ff3a3a,#ff7a5a)"></div></div><span id="hpT">100</span></div><div id="arW" style="display:none;align-items:center;gap:5px;margin-top:3px">🛡<div style="flex:1;height:6px;background:rgba(0,0,0,.55);border-radius:4px;overflow:hidden"><div id="arB" style="height:100%;width:0;background:#5ab8ff"></div></div></div><div id="eyeW" style="display:none;align-items:center;gap:5px;margin-top:3px">👁<div style="flex:1;height:8px;background:rgba(0,0,0,.55);border-radius:4px;overflow:hidden"><div id="eyeB" style="height:100%;width:0;background:#ffd23f"></div></div></div>';document.body.appendChild(hpEl);
 const hurtEl=document.createElement('div');hurtEl.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:8;opacity:0;transition:opacity .25s;box-shadow:inset 0 0 120px 40px rgba(220,20,20,.75)';document.body.appendChild(hurtEl);
 const newsEl=document.createElement('div');newsEl.style.cssText='display:none;position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:13;background:rgba(160,10,20,.92);color:#fff;font:800 14px "Noto Sans KR",sans-serif;overflow:hidden;white-space:nowrap;height:28px;line-height:28px;pointer-events:none';newsEl.innerHTML='<span style="background:#fff;color:#b00;padding:0 10px;position:absolute;left:0;z-index:2;height:28px">🔴 긴급속보</span><span id="newsT" style="position:absolute;left:100%"></span>';document.body.appendChild(newsEl);
@@ -8233,7 +8285,7 @@ if(isTouch){document.body.classList.add('touch');
  body.touch #hint{font-size:11px;bottom:6px;max-width:58vw;left:50%;transform:translateX(-50%)}
  body.touch #fcBottomL{display:none}
  body.touch #fcBarWrap{left:auto;right:150px;bottom:8px;min-width:110px;padding:4px 8px}
- body.touch #fcRadar{width:120px!important;height:78px!important;left:8px!important;top:134px!important;bottom:auto!important;transform:none!important}
+ body.touch #fcRadar{width:120px!important;height:78px!important;left:8px!important;top:20px!important;bottom:auto!important;transform:none!important}
  body.touch #pbEl{right:8px;bottom:8px;gap:6px}body.touch #pbEl button{width:58px;height:58px}
  body.touch #mbox{padding:14px;max-height:94vh}body.touch #mbox h1{font-size:28px}
  body.touch .keys{display:none}
@@ -8278,6 +8330,9 @@ function goTown(){if(town)return;if(me.mode!=='out'){me.mode='out';me.P&&(me.P.g
 // 부팅: 안양종합운동장 프리뷰 + 구장 선택 모달
 buildStadiumWorld(STADIUMS[0]);applyTod('sunset');loop();w28Boot();
 }
+</script>
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
 </body>
 </html>
